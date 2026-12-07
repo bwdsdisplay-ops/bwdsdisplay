@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090f1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Office Kiosk — Availability Board & AI Assistant</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="kiosk-viewport">
+    <main class="kiosk-shell" id="kioskShell">
+      <!-- TOP HEADER -->
+      <header class="kiosk-header">
+        <div class="brand">
+          <img src="./logo.jpg" alt="Bandarawela DS Logo" class="brand-logo" />
+          <div class="brand-text">
+            <h1 id="officeTitle">බණ්ඩාරවෙල ප්‍රාදේශීය ලේකම් කාර්යාලය</h1>
+            <p id="officeSubtitle">பண்டாரவளை பிரதேச செயலகம் • Bandarawela Divisional Secretariat</p>
+            <div class="credit-badge">Created by IT Unit BW DS</div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="clock-box">
+            <div class="clock-time" id="clockTime">--:--</div>
+            <div class="clock-date" id="clockDate">---</div>
+          </div>
+
+          <div class="lang-switch" role="group" aria-label="Language Selector">
+            <button type="button" class="lang-btn active" data-lang="si">සිං</button>
+            <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- TOP QUICK BAR: STAFF DIRECTORY LINK & AVAILABILITY CONTROLS -->
+      <div class="top-action-strip">
+        <a
+          href="https://bandarawela-staff-directory.vercel.app/index.html"
+          class="directory-btn"
+          id="staffDirectoryBtn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>📋</span>
+          <span id="staffDirectoryLabel">කාර්ය මණ්ඩල නාමාවලිය (Staff Directory)</span>
+          <span class="dir-arrow">↗</span>
+        </a>
+        <div class="availability-pill" id="availabilitySummary">5 / 6 ඇත</div>
+      </div>
+
+      <!-- TOP HALF: INTERACTIVE OFFICER AVAILABILITY BOARD -->
+      <section class="board-section" aria-label="Officer Availability Board">
+        <div class="board-subheader">
+          <div class="board-title-wrap">
+            <h2 id="boardTitleMain">ඔබගේ සේවයට අද</h2>
+            <span id="boardTitleSub">உங்களது சேவைக்காக - இன்று • At Your Service Today</span>
+          </div>
+
+          <div class="board-controls">
+            <button type="button" class="icon-pill-btn" id="lockToggleBtn" title="Staff Lock / Unlock">
+              <span id="lockIcon">🔒</span>
+              <span id="lockLabel">Staff</span>
+            </button>
+            <button type="button" class="icon-pill-btn" id="settingsBtn" title="Admin Settings">⚙️</button>
+          </div>
+        </div>
+
+        <div class="board-hint" id="boardHint">
+          නිලධාරීන්ගේ තත්ත්වය වෙනස් කිරීමට 🔒 Staff බොත්තම ඔබා PIN (1234) ඇතුළත් කරන්න.
+        </div>
+
+        <div class="officer-list" id="officerList"></div>
+      </section>
+
+      <!-- DIVIDER -->
+      <div class="section-divider">
+        <span>AI SERVICE ASSISTANT</span>
+      </div>
+
+      <!-- BOTTOM HALF: AI ASSISTANT -->
+      <section class="ai-section" aria-label="AI Service Assistant">
+        <div class="ai-header">
+          <div class="ai-identity">
+            <div class="ai-orb" id="aiOrb">
+              <div class="orb-core"></div>
+              <div class="orb-ring"></div>
+            </div>
+            <div>
+              <h3 id="aiTitle">සේවා සහායක AI</h3>
+              <p id="aiStatusText">අද සිටින නිලධාරීන් සහ කාර්යාල සේවා ගැන අහන්න</p>
+            </div>
+          </div>
+
+          <div class="ai-actions">
+            <span class="mode-badge" id="aiModeBadge">Smart AI</span>
+            <button type="button" class="icon-pill-btn" id="ttsToggleBtn" title="Toggle Voice Reply">🔊</button>
+            <button type="button" class="icon-pill-btn" id="clearChatBtn" title="Clear Chat">🗑️</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="quick-chips" id="quickChips"></div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <button type="button" class="mic-btn" id="micBtn" title="Tap to Speak">
+            <span class="mic-icon">🎙️</span>
+          </button>
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="මෙතන type කරන්න හෝ 🎙️ ඔබා කතා කරන්න..."
+            autocomplete="off"
+          />
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
+            ➤
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- PIN MODAL FOR STAFF UNLOCK -->
+  <div class="modal-backdrop hidden" id="pinModal">
+    <div class="modal-card pin-card">
+      <div class="modal-header">
+        <h3 id="pinModalTitle">කාර්ය මණ්ඩල PIN අංකය</h3>
+        <button type="button" class="close-btn" id="closePinModal">✕</button>
+      </div>
+      <p class="modal-sub" id="pinModalSub">නිලධාරීන්ගේ ඇත / නැත තත්ත්වය වෙනස් කිරීමට PIN ඇතුළත් කරන්න (Default: 1234)</p>
+      <div class="pin-dots" id="pinDots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+      <div class="numpad" id="numpad">
+        <button type="button" data-num="1">1</button>
+        <button type="button" data-num="2">2</button>
+        <button type="button" data-num="3">3</button>
+        <button type="button" data-num="4">4</button>
+        <button type="button" data-num="5">5</button>
+        <button type="button" data-num="6">6</button>
+        <button type="button" data-num="7">7</button>
+        <button type="button" data-num="8">8</button>
+        <button type="button" data-num="9">9</button>
+        <button type="button" data-action="clear">C</button>
+        <button type="button" data-num="0">0</button>
+        <button type="button" data-action="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card settings-card">
+      <div class="modal-header">
+        <h3>⚙️ Kiosk & AI Settings</h3>
+        <button type="button" class="close-btn" id="closeSettingsModal">✕</button>
+      </div>
+
+      <div class="settings-body">
+        <label class="field">
+          <span>Gemini API Key (Optional — stored locally in browser or set GEMINI_API_KEY on server)</span>
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+        </label>
+
+        <div class="field-row">
+          <label class="checkbox-field">
+            <input type="checkbox" id="requirePinToggle" />
+            <span>Require Staff PIN to toggle ඇත / නැත (Uncheck for instant direct touch)</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Change Staff PIN (4 digits)</span>
+          <input type="password" id="newPinInput" maxlength="6" placeholder="Leave blank to keep current" />
+        </label>
+
+        <label class="field">
+          <span>Office Knowledge Base (Services, Counters, Hours for AI)</span>
+          <textarea id="knowledgeInput" rows="5"></textarea>
+        </label>
+
+        <div class="field">
+          <div class="field-header-row">
+            <span>Officers List</span>
+            <button type="button" class="small-btn" id="addOfficerBtn">+ Add Officer</button>
+          </div>
+          <div id="adminOfficerEditor" class="admin-officer-editor"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="secondary-btn" id="cancelSettingsBtn">Cancel</button>
+        <button type="button" class="primary-btn" id="saveSettingsBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAFF DIRECTORY IN-APP MODAL -->
+  <div class="modal-backdrop hidden" id="directoryModal">
+    <div class="modal-card directory-card">
+      <div class="modal-header">
+        <h3>📋 කාර්ය මණ්ඩල නාමාවලිය • Staff Directory</h3>
+        <div class="dir-modal-actions">
+          <a
+            href="https://bandarawela-staff-directory.vercel.app/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="small-btn dir-ext-link"
+          >↗ Open</a>
+          <button type="button" class="close-btn" id="closeDirectoryModal">✕</button>
+        </div>
+      </div>
+      <iframe
+        id="directoryFrame"
+        title="Bandarawela Staff Directory"
+        class="directory-iframe"
+      ></iframe>
+    </div>
+  </div>
+
+  <script src="./bandarawela-sheets-1.js"></script>
+  <script src="./bandarawela-sheets-2.js"></script>
+  <script src="./bandarawela-sheets-3.js"></script>
+  <script src="./bandarawela-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

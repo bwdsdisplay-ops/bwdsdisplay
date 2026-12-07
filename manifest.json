@@ -1,0 +1,9 @@
+{
+  "name": "Office Kiosk AI",
+  "short_name": "OfficeKiosk",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#090f1a",
+  "theme_color": "#090f1a"
+}
